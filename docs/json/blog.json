@@ -1,26 +1,4 @@
 [
-		
-		{
-"fecha": "09-11-2026",
-"titulo": "GO - Contra la máquina | Semana 3",
-"filePath":"blogs/go3.html",
-"imgPath":"assets/AI3.webp",
-"descripcion": "Novedades semanales de la peor partida de go de la historia. De momento."		
-		},
-		{
-"fecha": "30-10-2026",
-"titulo": "GO - Contra la máquina | Semana 2",
-"filePath":"blogs/go2.html",
-"imgPath":"assets/AI2.webp",
-"descripcion": "Relato como ha sido la segunda semana de la partida de go."		
-		},
-		{
-"fecha": "21-10-2026",
-"titulo": "GO - Contra la máquina | Semana 1",
-"filePath":"blogs/go1.html",
-"imgPath":"assets/AI.webp",
-"descripcion": "Explico por qué he empezado a jugar al GO y como pienso convertirlo en un hábito."		
-		},
 		{
 "fecha": "20-10-2026",
 "titulo": "Sitges 2026 día 3 y 4 - Hope, Wildwood y Bad Lieutenant: Tokio",

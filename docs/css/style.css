@@ -396,9 +396,9 @@ blockquote {
 
 .estado {
 		margin-top: 50px;
-		grid-column: 1 / -1;
-		display: grid;
-		grid-template-columns: 1fr 1fr;
+		margin-bottom: 50px;
+		display: flex;
+		align-items:center;
 		gap: 50px;
 		justify-content: center;
 		width: 100%;
@@ -410,6 +410,7 @@ blockquote {
 		display: flex;
 		flex-direction: column;
 		box-sizing: border-box;
+		width: 70%;
 }
 
 .actualizacion {

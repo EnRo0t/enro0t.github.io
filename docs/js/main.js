@@ -66,8 +66,9 @@ const headerContent = `
         <div class="flex-father">
             <nav class="flex-nav">
                 <a href="https://enro0t.github.io/index.html" class="menu-option"><b>HOME</b></a>
-                <a href="https://enro0t.github.io/imagenes.html" class="menu-option"><b>IMÁGENES</b></a>
+                <a href="https://enro0t.github.io/imagenes.html" class="menu-option"><b>IMAGES</b></a>
                 <a href="https://enro0t.github.io/about.html" class="menu-option"><b>ABOUT</b></a>
+				<a href="https://enro0t.github.io/books.html" class="menu-option"><b>BOOK CLUB</b></a>
             </nav>
         </div>
         <hr style="width: 75%">
