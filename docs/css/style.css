@@ -582,3 +582,230 @@ blockquote {
         width: 100%;
     }
 }
+
+/*-----------------------------------------------------------------*/
+/*						BOOK CLUB ESTANTERIA					   */
+/*-----------------------------------------------------------------*/
+.estanteria {
+	--madera-clara: #b98a57;
+	--madera-oscura: #7a5430;
+	--fondo-estante: #2b2118;
+	--fondo-panel: #f3ead9;
+	--texto-panel: #2b2118;
+	margin: 0 0 2rem;
+	font-family: "Roboto Mono", monospace;
+}
+
+/* Estantería y lista, una al lado de la otra (50% / 50%).
+   El conjunto ocupa el 70% del ancho disponible y va centrado,
+   dejando márgenes a izquierda y derecha. Cambia --ancho para ajustarlo. */
+.libros-columna {
+	--ancho: 70%;
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1.5rem;
+	align-items: start;
+	width: var(--ancho);
+	margin: 2rem auto;
+	padding: 0;
+	box-sizing: border-box;
+}
+.libros-columna > * { min-width: 0; }
+
+@media (max-width: 700px) {
+	.libros-columna { grid-template-columns: 1fr; --ancho: 92%; }
+}
+
+.libros-columna .estanteria { margin: 0; }
+.libros-columna .estado,
+.libros-columna .info-container {
+	width: 100%;
+	max-width: none;
+	margin-left: 0;
+	margin-right: 0;
+	box-sizing: border-box;
+}
+
+.estanteria-mueble {
+	background: var(--fondo-estante);
+	border: 10px solid var(--madera-oscura);
+	border-radius: 4px;
+	padding: 0.5rem 0.75rem 0;
+	box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+}
+
+.estante-titulo {
+	margin: 0.9rem 0 0.2rem 0.25rem;
+	font-size: 0.8rem;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	color: #d9c7a8;
+}
+
+.estante-fila { position: relative; }
+
+/* Los libros: scroll horizontal si no caben */
+.estante-libros {
+	display: flex;
+	align-items: flex-end;
+	gap: 3px;
+	padding: 22px 6px 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: thin;
+	scrollbar-color: var(--madera-clara) transparent;
+}
+
+/* La tabla de madera */
+.estante-tabla {
+	height: 14px;
+	margin: 0 -0.75rem;
+	background: linear-gradient(var(--madera-clara), var(--madera-oscura));
+	box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Un libro (lomo) */
+.libro {
+	--h: 170px;
+	--w: 42px;
+	--bg: #8a3b2e;
+	--fg: #fff;
+	flex: 0 0 auto;
+	width: var(--w);
+	height: var(--h);
+	padding: 0;
+	border: 0;
+	border-radius: 2px 2px 0 0;
+	background-color: var(--bg);
+	background-size: cover;
+	background-position: center;
+	color: var(--fg);
+	font: inherit;
+	cursor: pointer;
+	position: relative;
+	transform-origin: bottom center;
+	transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+	box-shadow: inset 3px 0 4px rgba(255, 255, 255, 0.12),
+				inset -3px 0 4px rgba(0, 0, 0, 0.25);
+}
+
+/* Detalle de lomo sin imagen: bandas arriba y abajo */
+.libro:not(.con-imagen)::before,
+.libro:not(.con-imagen)::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 3px;
+	background: currentColor;
+	opacity: 0.35;
+}
+.libro:not(.con-imagen)::before { top: 14px; }
+.libro:not(.con-imagen)::after  { bottom: 14px; }
+
+.libro-titulo {
+	writing-mode: vertical-rl;
+	display: block;
+	max-height: calc(var(--h) - 44px);
+	margin: 22px auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-size: 0.72rem;
+	font-weight: 500;
+}
+
+/* Con imagen de lomo: el texto solo para lectores de pantalla */
+.libro.con-imagen .libro-titulo {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.libro:hover,
+.libro:focus-visible { transform: translateY(-12px); }
+
+.libro:focus-visible {
+	outline: 2px solid #f3ead9;
+	outline-offset: 2px;
+}
+
+.libro[aria-pressed="true"] {
+	transform: translateY(-22px);
+	box-shadow: 0 0 0 2px #f3ead9,
+				inset 3px 0 4px rgba(255, 255, 255, 0.12);
+}
+
+/* El libro que estoy leyendo, apoyado en diagonal */
+.libro.leyendo {
+	transform: rotate(-9deg);
+	margin: 0 14px 0 10px;
+}
+.libro.leyendo:hover,
+.libro.leyendo:focus-visible { transform: rotate(-9deg) translateY(-8px); }
+.libro.leyendo[aria-pressed="true"] { transform: rotate(-9deg) translateY(-14px); }
+
+/* Los elementos de la lista son clicables */
+.info-container li.libro-item { cursor: pointer; }
+.info-container li.libro-item:hover { text-decoration: underline dotted; text-underline-offset: 4px; }
+.info-container li.libro-item:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+/* Libro seleccionado en la lista */
+.info-container li.subrayado {
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.libro { transition: none; }
+}
+
+@media (max-width: 520px) {
+	.estanteria-mueble { border-width: 6px; }
+	.libro-titulo { font-size: 0.65rem; }
+}
+
+
+/* Adaptación movil de los headers */
+
+@media (max-width: 700px) {
+
+    .site-title {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        font-size: 28px;
+        margin: 10px 0;
+    }
+
+    .site-title img {
+        width: 140px !important;
+        height: auto !important;
+    }
+
+    .site-title h1 {
+        font-size: 28px;
+        margin: 5px 0;
+    }
+
+    .flex-father {
+        width: 100%;
+    }
+
+    .flex-nav {
+        width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+    .menu-option {
+        padding: 6px;
+    }
+}
+
