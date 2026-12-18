@@ -1,52 +1,407 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="Enoch Root">
     <title>Blog personal EnRoot</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+
+    <!-- ========== CSS de la estantería ========== -->
+    <style>
+        .estanteria {
+            --madera-clara: #b98a57;
+            --madera-oscura: #7a5430;
+            --fondo-estante: #2b2118;
+            --fondo-panel: #f3ead9;
+            --texto-panel: #2b2118;
+            margin: 0 0 2rem;
+            font-family: "Roboto Mono", monospace;
+        }
+
+        /* Estantería y lista, una al lado de la otra (50% / 50%).
+           El conjunto ocupa el 70% del ancho disponible y va centrado,
+           dejando márgenes a izquierda y derecha. Cambia --ancho para ajustarlo. */
+        .libros-columna {
+            --ancho: 70%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+            width: var(--ancho);
+            margin: 2rem auto;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        .libros-columna > * { min-width: 0; }
+
+        @media (max-width: 700px) {
+            .libros-columna { grid-template-columns: 1fr; --ancho: 92%; }
+        }
+
+        .libros-columna .estanteria { margin: 0; }
+        .libros-columna .estado,
+        .libros-columna .info-container {
+            width: 100%;
+            max-width: none;
+            margin-left: 0;
+            margin-right: 0;
+            box-sizing: border-box;
+        }
+
+        .estanteria-mueble {
+            background: var(--fondo-estante);
+            border: 10px solid var(--madera-oscura);
+            border-radius: 4px;
+            padding: 0.5rem 0.75rem 0;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55);
+        }
+
+        .estante-titulo {
+            margin: 0.9rem 0 0.2rem 0.25rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            color: #d9c7a8;
+        }
+
+        .estante-fila { position: relative; }
+
+        /* Los libros: scroll horizontal si no caben */
+        .estante-libros {
+            display: flex;
+            align-items: flex-end;
+            gap: 3px;
+            padding: 22px 6px 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: var(--madera-clara) transparent;
+        }
+
+        /* La tabla de madera */
+        .estante-tabla {
+            height: 14px;
+            margin: 0 -0.75rem;
+            background: linear-gradient(var(--madera-clara), var(--madera-oscura));
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Un libro (lomo) */
+        .libro {
+            --h: 170px;
+            --w: 42px;
+            --bg: #8a3b2e;
+            --fg: #fff;
+            flex: 0 0 auto;
+            width: var(--w);
+            height: var(--h);
+            padding: 0;
+            border: 0;
+            border-radius: 2px 2px 0 0;
+            background-color: var(--bg);
+            background-size: cover;
+            background-position: center;
+            color: var(--fg);
+            font: inherit;
+            cursor: pointer;
+            position: relative;
+            transform-origin: bottom center;
+            transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
+            box-shadow: inset 3px 0 4px rgba(255, 255, 255, 0.12),
+                        inset -3px 0 4px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Detalle de lomo sin imagen: bandas arriba y abajo */
+        .libro:not(.con-imagen)::before,
+        .libro:not(.con-imagen)::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: currentColor;
+            opacity: 0.35;
+        }
+        .libro:not(.con-imagen)::before { top: 14px; }
+        .libro:not(.con-imagen)::after  { bottom: 14px; }
+
+        .libro-titulo {
+            writing-mode: vertical-rl;
+            display: block;
+            max-height: calc(var(--h) - 44px);
+            margin: 22px auto;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 0.72rem;
+            font-weight: 500;
+        }
+
+        /* Con imagen de lomo: el texto solo para lectores de pantalla */
+        .libro.con-imagen .libro-titulo {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+        }
+
+        .libro:hover,
+        .libro:focus-visible { transform: translateY(-12px); }
+
+        .libro:focus-visible {
+            outline: 2px solid #f3ead9;
+            outline-offset: 2px;
+        }
+
+        .libro[aria-pressed="true"] {
+            transform: translateY(-22px);
+            box-shadow: 0 0 0 2px #f3ead9,
+                        inset 3px 0 4px rgba(255, 255, 255, 0.12);
+        }
+
+        /* El libro que estoy leyendo, apoyado en diagonal */
+        .libro.leyendo {
+            transform: rotate(-9deg);
+            margin: 0 14px 0 10px;
+        }
+        .libro.leyendo:hover,
+        .libro.leyendo:focus-visible { transform: rotate(-9deg) translateY(-8px); }
+        .libro.leyendo[aria-pressed="true"] { transform: rotate(-9deg) translateY(-14px); }
+
+        /* Los elementos de la lista son clicables */
+        .info-container li.libro-item { cursor: pointer; }
+        .info-container li.libro-item:hover { text-decoration: underline dotted; text-underline-offset: 4px; }
+        .info-container li.libro-item:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+        /* Libro seleccionado en la lista */
+        .info-container li.subrayado {
+            text-decoration: underline;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 4px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .libro { transition: none; }
+        }
+
+        @media (max-width: 520px) {
+            .estanteria-mueble { border-width: 6px; }
+            .libro-titulo { font-size: 0.65rem; }
+        }
+    </style>
 </head>
 <body>
     <header id="headerContainer">
     </header>
     <main>
-				<div class="estado">
-						<div class="info-container">
-								<h3>¿Qué estoy leyendo?</h3>
-								<hr style="width: 100%">
-								<ul>
-										<li><b>Teogonía</b> - <i>Hesiodo</i></li>
-								</ul>
-								<h3>¿Qué he leído últimamente?</h3>
-								<hr style="width: 100%">
-								<h4>DICIEMBRE 2026</h4>
-								<ul>	
-										<li><b>Caníbales de caramelandia</b> - <i>Carlton Mellick III</i></li>
-										<li><b>La muerte de Ivan Ilich</b> - <i>León Tolstoi</i></li>
-										<li><b>La Ilíada</b> - <i>Homero</i></li>
-								</ul>
-								<h4>NOVIEMBRE 2026</h4>
-								<ul>
-										<li><b>El secreto</b> - <i>Dona Tartt</i></li> 
-										<li><b>El banquete</b> - <i>Platón</i></li>
-								</ul>
-								<h4>OCTUBRE 2026</h4>
-								<ul>
-										<li><b>Planilandia</b> - <i>E.A Abbot</i></li>
-										<li><b>El gran Gatsby</b> - <i>F.Scott Fitzgerald</i></li>
-										<li><b>De qué hablo cuando hablo de correr</b> - <i>H.Murakami</i></li>  
-										<li><b>La visión Ciega</b> - <i>Petter Watts</i></li>
-								</ul>
-								<p class="actualizacion">Actualizado: 16-12-2026</p>
-						</div>
-				</div>
-		</div>
+        <!-- La estantería se genera sola a partir de la lista de más abajo -->
+        <div class="libros-columna">
+        <section class="estanteria" id="estanteria" aria-label="Estantería de lecturas">
+            <div class="estanteria-mueble" id="estanteriaMueble"></div>
+        </section>
 
-
+        <!--
+            LA LISTA SIGUE SIENDO LA ÚNICA FUENTE DE DATOS.
+            Atributos opcionales en cada <li>:
+              data-lomo="img/lomos/archivo.jpg"  -> imagen del lomo
+              data-color="#1f3a5f"               -> color del lomo si no hay imagen
+              data-alto="180" data-ancho="44"    -> tamaño en píxeles
+            Si no pones nada, se asignan color y tamaño automáticamente.
+        -->
+        <div class="estado">
+            <div class="info-container">
+                <h3>¿Qué estoy leyendo?</h3>
+                <hr style="width: 100%">
+                <ul>
+                    <li><b>Teogonía</b> - <i>Hesiodo</i></li>
+                </ul>
+                <h3>¿Qué he leído últimamente?</h3>
+                <hr style="width: 100%">
+                <h4>DICIEMBRE 2026</h4>
+                <ul>
+                    <li><b>Caníbales de caramelandia</b> - <i>Carlton Mellick III</i></li>
+                    <li><b>La muerte de Ivan Ilich</b> - <i>León Tolstoi</i></li>
+                    <li><b>La Ilíada</b> - <i>Homero</i></li>
+                </ul>
+                <h4>NOVIEMBRE 2026</h4>
+                <ul>
+                    <li><b>El secreto</b> - <i>Dona Tartt</i></li>
+                    <li><b>El banquete</b> - <i>Platón</i></li>
+                </ul>
+                <h4>OCTUBRE 2026</h4>
+                <ul>
+                    <li><b>Planilandia</b> - <i>E.A Abbot</i></li>
+                    <li><b>El gran Gatsby</b> - <i>F.Scott Fitzgerald</i></li>
+                    <li><b>De qué hablo cuando hablo de correr</b> - <i>H.Murakami</i></li>
+                    <li><b>La visión Ciega</b> - <i>Petter Watts</i></li>
+                </ul>
+                <p class="actualizacion">Actualizado: 16-12-2026</p>
+            </div>
+        </div>
+        </div>
     </main>
-	<script src="js/main.js"></script>
+
+    <script src="js/main.js"></script>
+
+    <!-- ========== JS de la estantería (pásalo a tu main.js o a un archivo propio) ========== -->
+    <script>
+    (function () {
+        const lista = document.querySelector(".info-container");
+        const mueble = document.getElementById("estanteriaMueble");
+        if (!lista || !mueble) return;
+
+        // Colores apagados, tipo lomos de libros de toda la vida
+        const PALETA = [
+            "#7b2d26", "#1f3a5f", "#2f5d50", "#b5832f", "#4a3b5c",
+            "#a24f2a", "#26413c", "#5c6b73", "#8c2f39", "#3d2b1f",
+            "#c9b27c", "#40576b"
+        ];
+
+        // Número estable a partir del título: el mismo libro siempre sale igual
+        function hash(texto) {
+            let h = 0;
+            for (let i = 0; i < texto.length; i++) {
+                h = (h * 31 + texto.charCodeAt(i)) >>> 0;
+            }
+            return h;
+        }
+
+        // Elige texto claro u oscuro según la luminosidad del fondo
+        function colorTexto(hex) {
+            const n = parseInt(hex.replace("#", ""), 16);
+            const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+            const luminosidad = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminosidad > 0.6 ? "#2b2118" : "#f6efe2";
+        }
+
+        // 1. Leer la lista existente y agruparla en estantes
+        const estantes = [];
+        let actual = null;
+        let modo = null; // "leyendo" | "leidos"
+
+        Array.from(lista.children).forEach(function (el) {
+            if (el.tagName === "H3") {
+                modo = /leyendo/i.test(el.textContent) ? "leyendo" : "leidos";
+                if (modo === "leyendo") {
+                    actual = { titulo: "Leyendo ahora", leyendo: true, libros: [] };
+                    estantes.push(actual);
+                }
+            } else if (el.tagName === "H4") {
+                actual = { titulo: el.textContent.trim(), leyendo: false, libros: [] };
+                estantes.push(actual);
+            } else if (el.tagName === "UL" && actual) {
+                el.querySelectorAll("li").forEach(function (li) {
+                    const titulo = (li.querySelector("b") || li).textContent.trim();
+                    const autor = li.querySelector("i") ? li.querySelector("i").textContent.trim() : "";
+                    const h = hash(titulo);
+                    actual.libros.push({
+                        titulo: titulo,
+                        autor: autor,
+                        item: li,
+                        leyendo: actual.leyendo,
+                        lomo: li.dataset.lomo || "",
+                        color: li.dataset.color || PALETA[h % PALETA.length],
+                        alto: parseInt(li.dataset.alto, 10) || 150 + (h % 45),
+                        ancho: parseInt(li.dataset.ancho, 10) || 34 + ((h >> 3) % 20)
+                    });
+                });
+            }
+        });
+
+        // 2. Dibujar los estantes
+        let seleccionado = null;
+        let seleccionadoItem = null;
+
+        estantes.forEach(function (estante) {
+            if (!estante.libros.length) return;
+
+            const titulo = document.createElement("h4");
+            titulo.className = "estante-titulo";
+            titulo.textContent = estante.titulo;
+
+            const fila = document.createElement("div");
+            fila.className = "estante-fila";
+
+            const libros = document.createElement("div");
+            libros.className = "estante-libros";
+
+            estante.libros.forEach(function (libro) {
+                const boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "libro" + (libro.leyendo ? " leyendo" : "") + (libro.lomo ? " con-imagen" : "");
+                boton.setAttribute("aria-pressed", "false");
+                boton.setAttribute("aria-label", libro.titulo + (libro.autor ? ", de " + libro.autor : ""));
+                boton.style.setProperty("--h", libro.alto + "px");
+                boton.style.setProperty("--w", libro.ancho + "px");
+                boton.style.setProperty("--bg", libro.color);
+                boton.style.setProperty("--fg", colorTexto(libro.color));
+                if (libro.lomo) {
+                    boton.style.backgroundImage = "url('" + libro.lomo.replace(/'/g, "%27") + "')";
+                }
+
+                const texto = document.createElement("span");
+                texto.className = "libro-titulo";
+                texto.textContent = libro.titulo;
+                boton.appendChild(texto);
+
+                boton.addEventListener("click", function () { seleccionar(boton, libro); });
+
+                // Lista -> estantería: pulsar el nombre resalta el libro
+                libro.boton = boton;
+                libro.item.classList.add("libro-item");
+                libro.item.tabIndex = 0;
+                libro.item.addEventListener("click", function () {
+                    seleccionar(boton, libro);
+                    if (seleccionado === boton) {
+                        boton.scrollIntoView({ block: "nearest", inline: "center" });
+                    }
+                });
+                libro.item.addEventListener("keydown", function (e) {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        libro.item.click();
+                    }
+                });
+                libros.appendChild(boton);
+            });
+
+            const tabla = document.createElement("div");
+            tabla.className = "estante-tabla";
+
+            fila.appendChild(libros);
+            fila.appendChild(tabla);
+            mueble.appendChild(titulo);
+            mueble.appendChild(fila);
+        });
+
+        // 3. Seleccionar / deseleccionar: sirve tanto desde la estantería como desde la lista
+        function seleccionar(boton, libro) {
+            if (seleccionado === boton) { limpiar(); return; }
+            limpiar();
+            seleccionado = boton;
+            seleccionadoItem = libro.item;
+            boton.setAttribute("aria-pressed", "true");
+            libro.item.classList.add("subrayado");
+        }
+
+        function limpiar() {
+            if (seleccionado) seleccionado.setAttribute("aria-pressed", "false");
+            if (seleccionadoItem) seleccionadoItem.classList.remove("subrayado");
+            seleccionado = null;
+            seleccionadoItem = null;
+        }
+
+        // Escape quita el subrayado
+        document.addEventListener("keydown", function (e) {
+            if (e.key === "Escape" && seleccionado) limpiar();
+        });
+    })();
+    </script>
 </body>
 </html>
