@@ -64,7 +64,6 @@ background-image: url('../assets/background-3.webp');
 .flex-main {
 		display: flex;
 		flex-direction: row;
-		align-items: space-around;
 		margin-top:5px;
 		margin-left:50px;
 		padding: 20px;
@@ -85,7 +84,6 @@ background-image: url('../assets/background-3.webp');
 
 a {
 		text-decoration: none;
-		color: white;
 }
 
 /*---------------------------------------*/
@@ -116,12 +114,6 @@ img {
 .column img:hover {	
 	transform:scale(1.2);
 	border-radius: 10px;
-}
-
-@media (max-width: 600px){
-	.column{
-		flex:100%;
-	}
 }
 
 @media (max-width: 800px) {
@@ -183,8 +175,10 @@ main {
 		}
 		li {
 				margin: 5px;
-				transform: 0.9s 0.9s ease;
 				padding: 5px;
+		}
+		li a {
+				display: block;
 		}
 		li:hover {	
 				background: var(--color-accent);
@@ -254,7 +248,6 @@ main {
 	padding: 5px;
     border-radius: 5px;
     text-align: center;
-	width: 50px;
 }
 
 /*-----------------------------------------*/
@@ -809,3 +802,94 @@ blockquote {
     }
 }
 
+
+/*-----------------------------------------------------------*/
+/*     HOME: blogs como tarjetas en móvil y tablet           */
+/*-----------------------------------------------------------*/
+
+@media (max-width: 900px) {
+
+    .main-container {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto;
+        gap: 0;
+        width: 92%;
+        max-width: 600px;
+    }
+
+    /* Fuera la lista de links */
+    .main-container aside {
+        display: none;
+    }
+
+    /* Tarjeta (destacado y resto) */
+    .outstanding,
+    .grid-blog-article {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: rgba(0, 0, 0, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 12px;
+    }
+
+    .outstanding {
+        margin-bottom: 16px;
+    }
+
+    .grid-blogs {
+        gap: 16px;
+        padding: 0;
+    }
+
+    /* Imagen arriba, a todo el ancho de la tarjeta */
+    .outstanding img,
+    .grid-blogs img {
+        width: 100%;
+        height: auto;
+        min-width: 0;
+        min-height: 0;
+        max-width: 100%;
+        max-height: none;
+        aspect-ratio: 16 / 9;
+        object-fit: cover;
+    }
+
+    .outstanding-content,
+    .grid-blogs-content {
+        padding: 14px 16px 16px;
+    }
+
+    .outstanding-content h2,
+    .grid-blogs-content h3 {
+        margin: 0 0 6px;
+        font-size: 20px;
+    }
+
+    .outstanding-content p,
+    .grid-blogs-content p {
+        margin: 0 0 8px;
+    }
+
+    .leer {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 6px 12px;
+    }
+
+    /* Toda la tarjeta es clicable */
+    .leer::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+
+    .outstanding:focus-within,
+    .grid-blog-article:focus-within {
+        outline: 2px solid var(--color-accent);
+    }
+}

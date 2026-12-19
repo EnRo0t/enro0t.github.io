@@ -7,8 +7,6 @@ fetch("json/blog.json")
 })
 .then(blog => {
         const contenedor = document.getElementById('contenedor-blog');
-        contenedor.innerHTML = ""; // Limpiamos el contenedor
-
         // 1. Creamos las variables para separar el destacado de la cuadrícula
         let htmlDestacado = "";
         let htmlGridContenido = "";
@@ -31,7 +29,7 @@ fetch("json/blog.json")
                         // Los siguientes artículos (índice 1, 2, 3...) se acumulan para la cuadrícula
                         htmlGridContenido += `
                         <div class="grid-blog-article">
-                                <img src="${b.imgPath}" alt="${b.titulo}"/>
+                                <img src="${b.imgPath}" alt="${b.titulo}" loading="lazy"/>
                                 <div class="grid-blogs-content">
                                         <h3>${b.titulo}</h3>
                                         <p><b>${b.fecha}</b></p>
@@ -76,5 +74,3 @@ const headerContent = `
 
 const headerContainer = document.getElementById("headerContainer");
 headerContainer.insertAdjacentHTML("afterbegin", headerContent);
-
-
